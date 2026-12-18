@@ -29,6 +29,7 @@ public class AccountService {
     private static final double PREMIUM_MAX_DEPOSIT = 50_000.0;
     private static final double STANDARD_DAILY_WITHDRAWAL_LIMIT = 5_000.0;
     private static final double PREMIUM_DAILY_WITHDRAWAL_LIMIT = 20_000.0;
+    private static final double MIN_UPGRADE_BALANCE = 1_000.0;
 
     private static final Logger LOG = LoggerFactory.getLogger(AccountService.class);
 
@@ -180,16 +181,11 @@ public class AccountService {
     @Transactional
     public Account upgradeToPremium(String accountNumber) {
         Account account = getAccount(accountNumber);
-        if (account.getStatus() != AccountStatus.ACTIVE) {
-            throw new InvalidAccountStateException("Hesap aktif değil: " + accountNumber);
-        }
-        if (PREMIUM.equals(account.getAccountType())) {
-            throw new InvalidAccountStateException("Hesap zaten PREMIUM: " + accountNumber);
-        }
-        if (account.getBalance() < 1000.0) {
-            throw new InsufficientBalanceException("Yükseltme için bakiye en az 1000 TL olmalıdır");
-        }
+        requireActive(account);
+        validateUpgrade(account);
+
         account.setAccountType(PREMIUM);
+        LOG.info("Hesap PREMIUM türüne yükseltildi: {}", accountNumber);
         return accountRepository.save(account);
     }
 
@@ -209,6 +205,16 @@ public class AccountService {
     private void validateTransferParties(Account source, Account target) {
         if (source.getStatus() != AccountStatus.ACTIVE) {
             throw new InvalidAccountStateException("Gönderen hesap aktif değil: " + source.getAccountNumber());
+        }
+    }
+
+    private void validateUpgrade(Account account) {
+        if (PREMIUM.equals(account.getAccountType())) {
+            throw new InvalidAccountStateException("Hesap zaten PREMIUM: " + account.getAccountNumber());
+        }
+        if (account.getBalance() < MIN_UPGRADE_BALANCE) {
+            throw new InsufficientBalanceException(
+                    "Yükseltme için bakiye en az " + MIN_UPGRADE_BALANCE + " TL olmalıdır");
         }
     }
 
