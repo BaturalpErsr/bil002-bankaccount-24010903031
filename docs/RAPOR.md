@@ -297,9 +297,33 @@ Fark                    : 14.0
 - **Transfer:** İki hesabın toplamı da sabit kalmadı. Ayrıca karşılıklı transferlerin bir kısmı 500 döndü; uygulama günlüğünde neden olarak veritabanı kilitlenmesi (deadlock) görünüyor. Bu istekler geri alındığından ayrı bir hata olarak değil, gözlem olarak yazıldı.
 - **Hata yüzdesi yanıltıcıdır:** Yatırma senaryosunda hata oranı %0 iken para kaybı vardır. Yalnızca yanıt koduna bakan bir yük testi bu hatayı kaçırırdı.
 
-### 7.2 Canlı servis
+### 7.2 Canlı servis ölçümü
 
-**Bu bölüm henüz yapılmadı.** Canlı servis kişisel token gerektiriyor. Yukarıdaki sayılar yerel ölçümdür, canlı servis sonucu değildir. Plan ve koleksiyon canlı adresle de çalışacak biçimde hazırdır.
+Aynı plan 18 Aralık 2026'da `lab.mykucukkara.com` üzerindeki kişisel örneğe karşı, kullanıcı sayıları aynı, istekler arası bekleme 500 ms olacak şekilde çalıştırıldı. Servis adresi token içerdiği için sonuç dosyalarına yazılmadı.
+
+| Senaryo | Kullanıcı | İstek | Ort. (ms) | 90p (ms) | İstek/sn | Hata % |
+|---|---|---|---|---|---|---|
+| Para yatır (aynı hesap) | 50 | 2216 | 146.3 | 170 | 37.2 | 0.00 |
+| Bakiye sorgula | 50 | 2188 | 140.0 | 164 | 37.3 | 0.00 |
+| Transfer A-B | 20 | 887 | 142.9 | 170 | 14.9 | 0.23 |
+| Transfer B-A | 20 | 877 | 142.6 | 161 | 14.9 | 1.25 |
+
+```
+Basarili yatirma sayisi : 2216
+Beklenen bakiye (n x 10): 22160.0
+Gerceklesen bakiye      : 20320.0
+Kayip tutar             : 1840.0
+Basarili transfer sayisi: 1751
+Beklenen A + B          : 200000.0
+Gerceklesen A + B       : 199999.0
+Fark                    : -1.0
+```
+
+- **Yanıt süresi:** Ortalamalar 140-146 ms, yerelde 1-2 ms idi. Farkın içinde ağ gecikmesi ve sunucunun kendi süresi birlikte vardır; bu ölçüm ikisini ayırmaz. En uzun istek 1,8 saniye sürdü.
+- **Tutarlılık:** H-14 canlıda da görüldü. 2.216 yatırmanın hepsi 200 döndü, ama 22.160 TL yerine 20.320 TL birikti: 1.840 TL (%8,3) kayıp. Yereldeki kayıp oranı %63,6 idi; orada saniyedeki yatırma sayısı yaklaşık üç kat fazlaydı.
+- **Transfer:** 1.764 transferin 13'ü 500 döndü ve iki hesabın toplamı 1 TL eksildi. Yerelde aynı belirtinin nedeni veritabanı kilitlenmesiydi; canlı sunucunun günlüğüne erişim olmadığından burada neden doğrulanmadı.
+
+**Canlı kabul testi:** Postman koleksiyonu da aynı örnekte çalıştırıldı. 27 kabul isteğinin tamamı geçti, hata klasörü yereldeki 12 hatanın aynısını yakaladı. İstek bazında sonuç: `docs/postman/canli-sonuc.md`.
 
 ## 8. CI/CD Pipeline
 

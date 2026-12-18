@@ -1,0 +1,8 @@
+Basarili yatirma sayisi : 2216
+Beklenen bakiye (n x 10): 22160.0
+Gerceklesen bakiye      : 20320.0
+Kayip tutar             : 1840.0
+Basarili transfer sayisi: 1751
+Beklenen A + B          : 200000.0
+Gerceklesen A + B       : 199999.0
+Fark                    : -1.0
