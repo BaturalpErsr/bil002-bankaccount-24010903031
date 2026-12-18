@@ -6,9 +6,9 @@
 
 **Tarih:** 18 Aralık 2026
 
-**Kısım 1 Repo URL (BankAccount):** (repo GitHub'a yüklenince eklenecek)
+**Kısım 1 Repo URL (BankAccount):** https://github.com/BaturalpErsr/bil002-bankaccount-24010903031
 
-**Kısım 2 Repo URL (Selenium + Cucumber):** (repo GitHub'a yüklenince eklenecek)
+**Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/BaturalpErsr/bil002-selenium-saucedemo
 
 | Özet | Sonuç |
 |---|---|
@@ -305,7 +305,15 @@ Fark                    : 14.0
 
 Şablonun `.github/workflows/ci.yml` dosyası değiştirilmeden kullanıldı. `hata` etiketi olmayan 119 test geçmek zorundadır; `hata` etiketli 42 test ayrı adımda çalışır ve pipeline'ı kırmızıya çevirmez.
 
-**Ekran görüntüsü henüz yok:** repo GitHub'a yüklenmediği için pipeline çalışmadı. Pipeline'ın adımları (Checkstyle, zorunlu testler, `hata` testleri, JaCoCo) yerelde aynı komutlarla çalıştırıldı.
+İlk çalışma yeşil tamamlandı: https://github.com/BaturalpErsr/bil002-bankaccount-24010903031/actions/runs/50343884443 . Sayfadaki tek "exit code 1" notu, kırmızı olması beklenen `hata` adımından gelir.
+
+Summary sayfasındaki `@hata` özeti (çalışma günlüğünden):
+
+```
+@hata testleri: toplam=42, kirmizi=42
+```
+
+![GitHub Actions çalışması](img/ci-pipeline.png)
 
 ## 9. Bulunan Hatalar
 
