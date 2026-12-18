@@ -177,6 +177,22 @@ public class AccountService {
         return account;
     }
 
+    @Transactional
+    public Account upgradeToPremium(String accountNumber) {
+        Account account = getAccount(accountNumber);
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            throw new InvalidAccountStateException("Hesap aktif değil: " + accountNumber);
+        }
+        if (PREMIUM.equals(account.getAccountType())) {
+            throw new InvalidAccountStateException("Hesap zaten PREMIUM: " + accountNumber);
+        }
+        if (account.getBalance() < 1000.0) {
+            throw new InsufficientBalanceException("Yükseltme için bakiye en az 1000 TL olmalıdır");
+        }
+        account.setAccountType(PREMIUM);
+        return accountRepository.save(account);
+    }
+
     @Transactional(readOnly = true)
     public List<Transaction> getTransactionHistory(String accountNumber) {
         getAccount(accountNumber);
